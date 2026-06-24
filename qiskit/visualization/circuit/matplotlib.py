@@ -580,7 +580,7 @@ class MatplotlibDrawer:
                         )
                         for outer, inner in zip(node.cargs, circuit.clbits):
                             if self._cregbundle and (
-                                (in_reg := get_bit_register(outer_circuit, inner)) is not None
+                                (in_reg := get_bit_register(circuit, inner)) is not None
                             ):
                                 out_reg = get_bit_register(outer_circuit, outer)
                                 flow_wire_map.update({in_reg: wire_map[out_reg]})
@@ -645,7 +645,7 @@ class MatplotlibDrawer:
                 # based on the width of register_bit and puts it into the param_width. If the
                 # register_bit is small enough, the gate will just use the WID width.
                 elif not self._measure_arrows and isinstance(op, Measure):
-                    register, _, reg_index = get_bit_reg_index(outer_circuit, node.cargs[0])
+                    register, _, reg_index = get_bit_reg_index(self._circuit, node.cargs[0])
                     if register is not None:
                         param_text = f"{register.name}_{reg_index}"
                     else:
@@ -802,7 +802,7 @@ class MatplotlibDrawer:
                 for carg in node.cargs:
                     if carg in self._clbits:
                         if self._cregbundle:
-                            register = get_bit_register(outer_circuit, carg)
+                            register = get_bit_register(self._circuit, carg)
                             if register is not None:
                                 c_indxs.append(wire_map[register])
                             else:
@@ -1336,7 +1336,7 @@ class MatplotlibDrawer:
         """Draw the measure symbol and the line to the clbit"""
         qx, qy = node_data[node].q_xy[0]
         cx, cy = node_data[node].c_xy[0]
-        register, _, reg_index = get_bit_reg_index(outer_circuit, node.cargs[0])
+        register, _, reg_index = get_bit_reg_index(outer_circuit, self._circuit.clbits[0])
 
         # draw gate box
         self._gate(node, node_data, glob_data)

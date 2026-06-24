@@ -1148,7 +1148,7 @@ class TextDrawing:
         if self.measure_arrows and isinstance(op, Measure):
             gate = MeasureFrom()
             layer.set_qubit(node.qargs[0], gate)
-            register, _, reg_index = get_bit_reg_index(self._circuit, node.cargs[0])
+            register, _, reg_index = get_bit_reg_index(self._circuit, self._circuit.clbits[0])
             if self.cregbundle and register is not None:
                 layer.set_clbit(
                     node.cargs[0],
@@ -1370,7 +1370,7 @@ class TextDrawing:
             )
             for outer, inner in zip(node.cargs, circuit.clbits):
                 if self.cregbundle and (
-                    (in_reg := get_bit_register(self._circuit, inner)) is not None
+                    (in_reg := get_bit_register(circuit, inner)) is not None
                 ):
                     out_reg = get_bit_register(self._circuit, outer)
                     flow_wire_map.update({in_reg: wire_map[out_reg]})
@@ -1568,7 +1568,7 @@ class Layer:
             clbit (cbit): Element of self.clbits.
             element (DrawElement): Element to set in the clbit
         """
-        register = get_bit_register(self._circuit, clbit)
+        register = get_bit_register(self._circuit, self._circuit.clbits[0])
         if self.cregbundle and register is not None:
             self.clbit_layer[self._wire_map[register] - len(self.qubits)] = element
         else:
